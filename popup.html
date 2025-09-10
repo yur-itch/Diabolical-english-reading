@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body { font-family: Arial, sans-serif; width: 250px; padding: 10px; }
+    table { width: 100%; border-collapse: collapse; }
+    td { padding: 4px 8px; }
+    label { display: block; }
+    input[type="number"] { width: 100%; }
+  </style>
+</head>
+<body>
+  <table>
+    <tr>
+      <td>Binary numbers</td>
+      <td><input type="checkbox" id="binaryToggle" /></td>
+    </tr>
+    <tr>
+      <td>IPA replacement</td>
+      <td><input type="checkbox" id="ipaToggle" /></td>
+    </tr>
+    <tr>
+      <td>Shorthand replacement</td>
+      <td><input type="checkbox" id="shorthandToggle" /></td>
+    </tr>
+    <tr>
+      <td>Remove chosen words</td>
+      <td><input type="checkbox" id="removalToggle" /></td>
+    </tr>
+    <tr>
+      <td>Multi-word phrases</td>
+      <td><input type="checkbox" id="phrasesToggle" /></td>
+    </tr>
+    <tr>
+      <td>Replacement threshold</td>
+      <td><input id="maxInput" type="number" min="1" value="100" /></td>
+    </tr>
+  </table>
+  <button id="saveBtn">Save</button>
+
+  <script src="popup.js"></script>
+</body>
+</html>
