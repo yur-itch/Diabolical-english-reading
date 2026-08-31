@@ -45,7 +45,7 @@ function replacePhrases(text, phrases) {
 
 function buildTrie(phrases) {
   const root = {};
-  
+
   for (const [phrase, replacement] of Object.entries(phrases)) {
     let node = root;
     for (const char of phrase) {
@@ -56,7 +56,7 @@ function buildTrie(phrases) {
     }
     node.end = replacement;
   }
-  
+
   return root;
 }
 
@@ -121,39 +121,56 @@ chrome.storage.sync.get(
       if (shorthandDict) shorthands = shorthandDict;
       if (removeList) wordsToRemove = removeList;
       if (usePhrases) phrases = buildTrie(phrasesDict);
-      replaceContent(document.body);
-    });
 
-    function replaceContent(node) {
-      if (node.nodeType === Node.ELEMENT_NODE &&
-          ['SCRIPT','STYLE','NOSCRIPT','TEXTAREA','CODE','PRE'].includes(node.tagName)) {
-        return;
-      }
+      const processed = new WeakSet();
 
-      if (node.nodeType === Node.TEXT_NODE) {
-        let text = node.nodeValue;
-        text = transformText(text, {
-          useRemoval: useRemoval,
-          useShorthand: useShorthand,
-          useIPA: useIPA,
-          useBinary: useBinary,
-          wordsToRemove: wordsToRemove,
-          shorthands: shorthands,
-          wordToIPA: wordToIPA,
-          usePhrases: usePhrases,
-          phrases: phrases,
-          maxNumber: maxNumber,
-        })
+      function replaceContent(node) {
+        if (processed.has(node)) return;
+        processed.add(node);
 
-        if (text.includes('<span')) {
-          const wrapper = document.createElement('span');
-          wrapper.innerHTML = text;
-          node.parentNode.replaceChild(wrapper, node);
-        } else {
-          node.nodeValue = text;
+        if (node.nodeType === Node.ELEMENT_NODE &&
+            ['SCRIPT','STYLE','NOSCRIPT','TEXTAREA','CODE','PRE'].includes(node.tagName)) {
+          return;
         }
-      } else {
-        node.childNodes.forEach(replaceContent);
+
+        if (node.nodeType === Node.TEXT_NODE) {
+          let text = node.nodeValue;
+          text = transformText(text, {
+            useRemoval: useRemoval,
+            useShorthand: useShorthand,
+            useIPA: useIPA,
+            useBinary: useBinary,
+            wordsToRemove: wordsToRemove,
+            shorthands: shorthands,
+            wordToIPA: wordToIPA,
+            usePhrases: usePhrases,
+            phrases: phrases,
+            maxNumber: maxNumber,
+          });
+
+          if (text.includes('<span')) {
+            const wrapper = document.createElement('span');
+            wrapper.innerHTML = text;
+            processed.add(wrapper);
+            node.parentNode.replaceChild(wrapper, node);
+          } else {
+            node.nodeValue = text;
+          }
+        } else {
+          node.childNodes.forEach(replaceContent);
+        }
       }
-    }
+
+      replaceContent(document.body);
+
+      const observer = new MutationObserver((mutations) => {
+        for (const mutation of mutations) {
+          for (const node of mutation.addedNodes) {
+            replaceContent(node);
+          }
+        }
+      });
+
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
 });
